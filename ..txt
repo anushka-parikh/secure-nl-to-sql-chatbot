@@ -1,0 +1,3 @@
+Go to folder secure_text_to_sql_fronted.
+open command prompt there and write "python execution.py"
+A local host link will come. open that.

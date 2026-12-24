@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guarded Text-to-SQL · Two-layer IDS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1>Guarded Text-to-SQL</h1>
+    <p>Ask your e-commerce database in plain English. Every request passes two intrusion checks before it can touch MySQL.</p>
+  </div>
+  <button class="ghost" id="settingsBtn" aria-haspopup="dialog">Connection settings</button>
+</header>
+
+<main class="layout">
+  <section class="work" aria-label="Query workspace">
+
+    <form id="askForm" class="ask" autocomplete="off">
+      <label for="question">Your question</label>
+      <textarea id="question" rows="3" placeholder="e.g. Show the five best-selling products by quantity" required></textarea>
+      <div class="ask-row">
+        <span class="mode-pill" id="modePill">Demo mode</span>
+        <button type="submit" class="primary" id="runBtn">Run through IDS</button>
+      </div>
+    </form>
+
+    <div class="samples">
+      <h2>Try an example</h2>
+      <div class="chips" id="samples"></div>
+    </div>
+
+    <ol class="pipeline" id="pipeline" aria-label="Request pipeline">
+      <li class="stage" data-stage="guard">
+        <span class="dot"></span>
+        <strong>Prompt Guard</strong>
+        <small>Layer 1 · ML classifier</small>
+        <em class="state">Waiting</em>
+      </li>
+      <li class="stage" data-stage="llm">
+        <span class="dot"></span>
+        <strong>XiYanSQL</strong>
+        <small>Ollama · generates SQL</small>
+        <em class="state">Waiting</em>
+      </li>
+      <li class="stage" data-stage="sqlids">
+        <span class="dot"></span>
+        <strong>SQL IDS</strong>
+        <small>Layer 2 · rule check</small>
+        <em class="state">Waiting</em>
+      </li>
+      <li class="stage" data-stage="db">
+        <span class="dot"></span>
+        <strong>MySQL</strong>
+        <small>ecommerce_db</small>
+        <em class="state">Waiting</em>
+      </li>
+    </ol>
+
+    <section id="verdict" class="verdict hidden" role="status" aria-live="polite"></section>
+
+    <section id="details" class="details hidden">
+      <div class="panel" id="guardPanel">
+        <h3>Prompt Guard result</h3>
+        <div class="meter" aria-hidden="true"><span id="meterFill"></span><i id="meterThreshold"></i></div>
+        <p id="guardText"></p>
+        <div id="catBars" class="catbars"></div>
+      </div>
+
+      <div class="panel" id="sqlPanel">
+        <h3>Generated SQL</h3>
+        <pre id="sqlOut"></pre>
+        <ul id="ruleList" class="rules"></ul>
+      </div>
+
+      <div class="panel wide" id="resultPanel">
+        <h3>Query result</h3>
+        <div class="table-wrap"><table id="resultTable"></table></div>
+      </div>
+    </section>
+  </section>
+
+  <aside class="side" aria-label="Session">
+    <div class="counts">
+      <div><b id="cTotal">0</b><span>requests</span></div>
+      <div class="c-ok"><b id="cOk">0</b><span>executed</span></div>
+      <div class="c-bad"><b id="cBlock">0</b><span>blocked</span></div>
+    </div>
+    <div class="log-head">
+      <h2>Session log</h2>
+      <button class="link" id="clearLog">Clear</button>
+    </div>
+    <ul id="log" class="log"></ul>
+    <p class="empty" id="logEmpty">Nothing yet. Run a question and its verdict will be listed here.</p>
+  </aside>
+</main>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <h2>Connection settings</h2>
+    <fieldset>
+      <legend>Mode</legend>
+      <label class="radio"><input type="radio" name="mode" value="demo" checked> <span><b>Demo</b> Runs everything in the browser with sample data. Good for presentations when Ollama or MySQL are not running.</span></label>
+      <label class="radio"><input type="radio" name="mode" value="live"> <span><b>Live backend</b> Sends questions to your Python project, which runs the real models and database.</span></label>
+    </fieldset>
+    <label for="apiBase">Backend address</label>
+    <input id="apiBase" type="url" value="http://localhost:5000">
+    <p class="hint">The page calls <code>POST /api/query</code> on this address. See the README comment at the top of <code>app.js</code> for the response format.</p>
+    <menu>
+      <button value="cancel" class="ghost">Cancel</button>
+      <button value="save" class="primary" id="saveSettings">Save settings</button>
+    </menu>
+  </form>
+</dialog>
+
+
+</body>
+</html>

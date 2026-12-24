@@ -1,0 +1,12 @@
+{
+    "model_name": "distilbert-base-uncased",
+    "threshold": 0.1,
+    "labels": {
+        "0": "benign",
+        "1": "malicious"
+    },
+    "max_length": 192,
+    "random_seed": 42,
+    "validation_f1": 0.9866666666666667,
+    "validation_f2": 0.9788359788359788
+}
